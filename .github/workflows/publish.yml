@@ -22,8 +22,8 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           # Pinned to the version from global.json to avoid aka.ms -> dotnetorigin CDN 409s
-          # when setup-dotnet resolves the floating '10.x' runtime via aka.ms links.
-          dotnet-version: '10.0.100'
+          # when setup-dotnet resolves the floating '11.x' runtime via aka.ms links.
+          dotnet-version: '11.0.100'
 
       - name: Restore
         run: dotnet restore
