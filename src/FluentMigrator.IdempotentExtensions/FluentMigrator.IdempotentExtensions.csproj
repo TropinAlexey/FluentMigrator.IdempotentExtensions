@@ -3,7 +3,9 @@
   <PropertyGroup>
     <!-- netstandard2.0 keeps the broadest consumer compatibility; net8.0 lights up
          DateOnly/TimeOnly literal support (those types don't exist on netstandard2.0).
-         Behavior for every previously accepted input is identical on both targets. -->
+         Behavior for every previously accepted input is identical on both targets.
+         Note: Microsoft.Extensions.* 11.x dropped net8.0 support, so the DI pin stays
+         on the last net8.0-compatible line. -->
     <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -30,10 +32,19 @@
     <None Include="..\..\README.nuget.md" Pack="true" PackagePath="\"/>
   </ItemGroup>
 
+  <!-- SourceLink 11.x depends on System.IO.Hashing 11.x, which dropped the net8.0 target.
+       That package is a build-time-only dependency of SourceLink (PrivateAssets), never shipped
+       to consumers, so the unsupported-TFM warning is silenced instead of holding SourceLink back
+       or downgrading a transitive dependency (which NuGet rejects as NU1605). -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="FluentMigrator" Version="8.0.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" PrivateAssets="All" />
+    <!-- DI 11.x dropped net8.0 support, so stay on the newest line that still targets net8.0. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
     <PackageReference Include="IsExternalInit" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
